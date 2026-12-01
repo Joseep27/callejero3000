@@ -1230,6 +1230,23 @@ function uniqueStreetEntries(entries) {
   }
   return [...streets.values()];
 }
+function refreshQueuedStreetEntries() {
+  // Las preguntas y los reintentos son copias: reaplicar OVERRIDES solo
+  // actualiza ALL_ENTRIES. Conservamos el orden y las repeticiones, pero
+  // sustituimos sus datos por los vigentes y retiramos las que salen del filtro.
+  const available = new Map(getFilteredEntries(currentZone).map(e => [roundStreetId(e), e]));
+  let removedBefore = 0;
+  queue = queue.flatMap((entry, index) => {
+    const fresh = available.get(roundStreetId(entry));
+    if (!fresh) {
+      if (index < qIndex) removedBefore++;
+      return [];
+    }
+    return [{ ...fresh, salidas: fresh.salidas.map(pair => [...pair]) }];
+  });
+  qIndex = Math.max(0, qIndex - removedBefore);
+  if (activeRound && activeRound.key === roundScopeKey()) activeRound = reconcileRound(getFilteredEntries(currentZone), activeRound.key);
+}
 function applyOverrides() {
   // Reset a original
   ALL_ENTRIES.forEach(e => {
@@ -2555,10 +2572,9 @@ function saveModify() {
   updateGrupoFilterUI(currentZone);
   renderMastery();
 
-  // Sacar la calle de la ronda actual si cambió de zona respecto a la pestaña
+  // Pasar a la siguiente y actualizar también todos los reintentos pendientes.
   queue.splice(qIndex, 1);
-  if (queue.length === 0) { showCompleted(); return; }
-  if (qIndex >= queue.length) qIndex = queue.length - 1;
+  refreshQueuedStreetEntries();
   document.getElementById('feedback-bar').classList.remove('show');
   answered = false;
   renderQuestion();
@@ -2577,10 +2593,7 @@ function revertModify() {
     applyOverrides();
   }
   document.getElementById('modify-panel').classList.remove('open');
-  const restored = getFilteredEntries(currentZone).find(x => ovKey(x) === key);
-  if (restored) queue[qIndex] = restored;
-  else queue.splice(qIndex, 1);
-  if (qIndex >= queue.length) qIndex = Math.max(0, queue.length - 1);
+  refreshQueuedStreetEntries();
   updateGrupoFilterUI(currentZone);
   renderMastery();
   renderQuestion();
@@ -2665,6 +2678,7 @@ function revertFromHistorial(key) {
   saveHist(hist);
 
   applyOverrides();
+  refreshQueuedStreetEntries();
   renderAllHistLists();
 }
 
@@ -2824,6 +2838,7 @@ function importData(text) {
   }
 
   applyOverrides();
+  refreshQueuedStreetEntries();
   renderAllHistLists();
   renderMastery();
   renderStudyPlan();
@@ -3084,7 +3099,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const active = document.activeElement;
   const modPanelOpen = document.getElementById('modify-panel').classList.contains('open');
-  if (active === document.getElementById('mod-grupo') || active === document.getElementById('mod-p1') || active === document.getElementById('mod-p2')) {
+  if (modPanelOpen && active?.matches('#mod-calle, #mod-grupo, .mod-answer-p1, .mod-answer-p2')) {
     e.preventDefault();
     saveModify();
     return;
