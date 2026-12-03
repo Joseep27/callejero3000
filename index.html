@@ -806,6 +806,8 @@
   }
   @media (max-width:380px) { .parque-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
+<link rel="stylesheet" href="./image-notes.css">
+<script src="./image-notes.js"></script>
 </head>
 <body>
 
@@ -2123,6 +2125,7 @@ function renderQuestion() {
   document.getElementById('nota-body').classList.remove('visible');
   document.getElementById('nota-toggle').classList.remove('open');
   updateNoteFlag();
+  ImageNotes.refresh();
   updateAprendidaBtn(rec);
   
   
@@ -3181,6 +3184,7 @@ function refreshCloudState() {
     updateNoteFlag();
   }
   renderMastery(); renderStudyPlan(); renderAllHistLists();
+  window.dispatchEvent(new Event('image-notes-refresh'));
 }
 
 // ============================================================
@@ -3226,6 +3230,16 @@ document.getElementById('switch-user-btn').addEventListener('click', () => {
 // ============================================================
 // INIT
 // ============================================================
+
+ImageNotes.mount({
+  noteSelector: '.nota-section',
+  storage: appStorage,
+  getContext: () => {
+    const e = queue[qIndex];
+    return CURRENT_USER && e ? { key: 'quiz_valencia_2500_v1_IMAGES_' + CURRENT_USER, id: e.origCalle || e.calle } : null;
+  }
+});
+
 // Start on user select screen - app starts after user picks
 </script>
 <div class="sync-modal-backdrop" id="sync-modal">
@@ -3238,7 +3252,7 @@ document.getElementById('switch-user-btn').addEventListener('click', () => {
       <div class="sync-actions"><button type="button" id="sync-sign-in">Entrar</button></div>
     </div>
     <div id="sync-signed-in" hidden>
-      <p class="sync-copy">Se sincronizan ambos perfiles, notas, salidas, eliminaciones, calles revisadas, Plan, rondas y ajustes. Tu copia local se conserva.</p>
+      <p class="sync-copy">Se sincronizan ambos perfiles, notas, imágenes, salidas, eliminaciones, calles revisadas, Plan, rondas y ajustes. Tu copia local se conserva.</p>
       <div id="sync-user-email"></div>
       <div class="sync-actions"><button type="button" id="sync-now">Sincronizar ahora</button><button type="button" id="sync-sign-out">Salir</button></div>
     </div>

@@ -118,6 +118,7 @@ async function sync() {
     if (requested) { requested = false; timer = setTimeout(sync, 800); }
   }
 }
+window.addEventListener('image-notes-change', () => schedule());
 function schedule() {
   markDirty();
   clearTimeout(timer);

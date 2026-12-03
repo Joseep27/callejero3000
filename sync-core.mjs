@@ -69,6 +69,8 @@ export function mergeConflict(key, remoteRaw, localRaw, baseRaw) {
   if (key === PREFIX + 'HISTORIAL') return JSON.stringify([...new Map([...(r || []), ...(l || [])]
     .map(x => [JSON.stringify(x), x])).values()].sort((a, b) => (a.ts || 0) - (b.ts || 0)));
   if (!object(r) || !object(l)) return localRaw;
+  if (key.startsWith(PREFIX + 'IMAGES_')) return JSON.stringify(mergeMap(r, l, b,
+    (r, l) => Number(r.updatedAt || 0) > Number(l.updatedAt || 0) ? r : l));
   if (/^quiz_valencia_2500_v1_PROGRESS_(Josep|Tudón)$/.test(key))
     return JSON.stringify(mergeMap(r, l, b, mergeRecord));
   if (key.startsWith(PREFIX + 'ROUND_')) return JSON.stringify(mergeRound(r, l, b));
