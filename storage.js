@@ -58,11 +58,13 @@
       value = String(value);
       if (values.get(key) === value) return;
       values.set(key, value); pending.set(key, value); queueWrite();
+      if (key.startsWith(PREFIX)) window.dispatchEvent(new Event('app-local-change'));
     },
     removeItem(key) {
       if (!own(key)) throw new Error('Clave ajena a Callejero 3000.');
       if (!values.has(key)) return;
       values.delete(key); pending.set(key, null); queueWrite();
+      if (key.startsWith(PREFIX)) window.dispatchEvent(new Event('app-local-change'));
     },
     keys: () => [...values.keys()], flush,
     async reload() {

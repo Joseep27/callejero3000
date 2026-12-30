@@ -26,6 +26,18 @@ fallos pendientes, salidas alternativas, revisiones confirmadas, eliminaciones,
 historial, ubicaciones y preferencias. El primer acceso fusiona los datos; las
 subidas simultáneas vuelven a leer si la versión ha cambiado.
 
+La sincronización consulta primero la revisión y fecha de la copia en la nube;
+solo descarga el contenido completo si esa versión ha cambiado o falta una copia
+local confirmada. Los cambios se guardan de inmediato en el dispositivo y se
+agrupan durante unos segundos antes de sincronizar. La función opcional
+`save_callejero3000_sync_delta(expected_revision, changed_values, removed_keys)`
+permite enviar únicamente las claves modificadas y conservar las imágenes
+y otros datos sin reenviarlos. Si esa función aún no está instalada, se usa
+el guardado completo anterior; la comparación de versiones sigue activa.
+La función se añadió al proyecto existente mediante la migración
+`20261230145458 incremental_sync_deltas_three_apps`; no requiere reiniciar los
+datos, las cuentas ni el almacenamiento local.
+
 Los datos del quiz y la sesión de esta aplicación se guardan en IndexedDB,
 no en el pequeño localStorage compartido con los demás repositorios del dominio.
 La primera carga copia las claves antiguas de Callejero 3000 en una transacción
@@ -43,3 +55,10 @@ sin borrar el original ni escribir de nuevo sobre Calles Valencia.
 
 Para regenerar las imágenes del icono se ejecuta `generate_icons.py` con Pillow.
 Los SVG y PNG son recursos dibujados mediante código.
+
+## Pruebas
+
+`node --test test-modify.cjs test-sync-transport.mjs` comprueba la lógica local,
+las revisiones, los conflictos y los deltas sin conexión al servicio.
+Opcionalmente instala `jsdom` y `fake-indexeddb` para ejecutar
+`node test-sync-dom.cjs`, que ejercita el quiz real con una nube ficticia.
